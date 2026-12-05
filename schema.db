@@ -1,0 +1,46 @@
+-- enable foreign key constains -- 
+PRAGMA foreign_keys = ON;
+
+-- 1. Catergories / tags --
+CREATE TABLE tags (
+	id TEXT PRIMARY key,
+	name TEXT NOT NULL,
+	color_hex NOT NULL, 
+	created at INTERGER NOT NULL	
+);
+
+-- 2. tasks --
+CREATE TABLE tasks(
+	id TEXT PRIMARY key, 
+	task_id TEXT,
+	name TEXT NOT NULL,
+	color_hex NOT NULL,
+	sort_order INTERGER NOT NULL DEFAULT 0,
+	is_archived INTERGER NOT NULL DEFAULT 0,
+	created_at INTERGER NOT NULL,
+	FOREIGN key (tag_id) REFERENCES tags(id) ON DELETE SET NULL
+);
+
+-- 3. Time Entries --
+CREATE TABLE time_entries (
+	id TEXT PRIMARY key, 
+	task_id TEXT,
+	start_time INTERGER NOT NULL,
+	end_time INTERGER,
+	notes TEXT,
+	FOREIGN key (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+);
+
+-- index for fast retrievel --
+CREATE INDEX idx_time_entries_end_time ON time_entries(end_time);
+CREATE INDEX idx_time_entries_start_time ON time_entries(start_time);
+
+-- Trigger to force only one actions --
+CREATE TRIGGER enforce_single_active_timer
+BEFORE INSERT ON time_entries
+WHEN NEW.end_time is NULL
+BEGIN
+	UPDATE time_entries
+	SET end_time = NEW.start_time
+	WHERE end_time IS NULL;
+END;
