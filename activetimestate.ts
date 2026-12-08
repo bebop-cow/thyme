@@ -20,4 +20,24 @@ export const useTimeStore = create<TimerState>((set, get)) => ({
 	tasks: [],
 	activeEntry: null;
 	elapsedSeconds: 0,
+
+
+/**
+   * Hydrates state on app launch or resume from background.
+   * Recalculates elapsed time dynamically from start_time to prevent drift.
+   */
+
+	initializeStore: async () => {
+		const tasks = await db.getAllAsync<Task> (
+			' SELECT * FROM tasks WHERE is_archived = 0 ORDER by sort_order ASC'
+		);
+		const activeEntry = await db.getFirstAsync<TimeEntry>(
+			'SELECT * FROM time_entries WHERE end_time is NULL LIMIT 1'
+		);
+		
+		const elapsedSeconds = activeEntry ? Math.floor((Date.now() - activeEntry.startTime) / 1000)
+		: 0;
+
+		set({ tasks, activeEntry, elapsedSeconds});
+	},
 })
