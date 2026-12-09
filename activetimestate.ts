@@ -40,4 +40,34 @@ export const useTimeStore = create<TimerState>((set, get)) => ({
 
 		set({ tasks, activeEntry, elapsedSeconds});
 	},
+
+
+/**
+   * Core ATracker interaction:
+   * - If tapping the currently running task -> stops it.
+   * - If tapping a different task -> stops current task and starts the new one.
+   */
+
+	toggleTask: async {taskId: string} => {
+		const { activeEntry, stopActiveTimer } = get();
+		const now = Date.now();
+
+		//Case1
+		if (activeEntry && activeEntry.taskId === taskId) {
+			await stopActiveTimer();
+			return;
+		}
+
+		// case 2
+		const newEntry: TimeEntry = {
+			id: uuidv4()
+			taskId,
+			startTime: now, 
+			endtime: null, 
+		};
+
+
+
+	};
+
 })
