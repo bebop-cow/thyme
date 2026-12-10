@@ -66,6 +66,16 @@ export const useTimeStore = create<TimerState>((set, get)) => ({
 			endtime: null, 
 		};
 
+	await db.withTransactionAsync(async () => {
+		if (activeEntry) {
+			await db.runAsync(
+				'UPDATE time_entries SET end_time = ? WHERE id = ?' ,
+				[now, activeEntry.id]
+				);
+			}
+		}
+	})
+
 
 
 	};
