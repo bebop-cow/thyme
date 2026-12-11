@@ -73,8 +73,11 @@ export const useTimeStore = create<TimerState>((set, get)) => ({
 				[now, activeEntry.id]
 				);
 			}
-		}
-	})
+			await db.runAsync(
+				'INSERT into time_entries (id, task_id, start_time, end_time) VALUES (?, ?, ?, ?)',
+				[newEntry.id, newEntry.taskId, newEntry.startTime, null]
+				);
+	});
 
 
 
